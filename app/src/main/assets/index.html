@@ -692,6 +692,10 @@ main::after{content:"";display:block;height:calc(28px + env(safe-area-inset-bott
 /* b49: seat avatars are the player's polygon avatar */
 .arow .av{background:none;border:0;overflow:hidden}.arow .av svg{width:100%;height:100%;fill:none}
 .qc{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.qc.hidden{display:none}.qc button{font:inherit;font-size:11px;line-height:1;padding:6px 7px;border:1px solid currentColor;border-radius:99px;background:transparent;color:inherit;cursor:pointer}.qc button:active{transform:scale(.94)}
+.crsc .cpfp{display:flex;flex:none;gap:2px}
+.crsc .cpfp i{display:block;width:32px;height:32px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.55)}
+.crsc .cpfp svg{display:block;width:100%;height:100%}
+html body.crm #sfxb{display:none}
 </style>
 <style>/* avatar fills its round frame in every theme */
 .pbtn{padding:0!important;aspect-ratio:1;overflow:hidden;border-radius:50%!important}.pbtn .pav{display:block;width:100%!important;height:100%!important;border-radius:50%!important;overflow:hidden}
@@ -1394,7 +1398,7 @@ const mpTop=(k,s)=>'schlerium/v1/'+k+'/'+s;
 const mpView=(title,desc,back='#/games')=>`<div class="wrap ludo"><div class="pagehead"><p class="eyebrow"><span class="live">●</span> Live multiplayer · <span id="mnet">connecting…</span></p><h1>${title}</h1><p>${desc}</p><a class="btn sm" href="${back}" style="margin-top:16px">‹ ${back==='#/games'?'All games':back==='#/wordduel'?'Wordle':'Carrom'}</a></div>
 <div id="mneed" class="card hidden" style="margin-top:24px"><p>Pick a name to play with others.</p><button class="btn pri" id="mname" style="margin-top:12px">Log in</button></div>
 <div id="mlobby" class="hidden" style="margin-top:24px"><div class="card"><div class="row"><h3>Public rooms</h3><button class="btn sm pri" id="mnew">Create room</button></div><div id="mrooms" style="margin-top:14px"></div></div></div>
-<div id="mroom" class="hidden" style="margin-top:24px"><div class="card" style="max-width:560px;margin:0 auto"><div class="row"><h3 id="mt"></h3><button class="btn sm" id="mleave">Leave</button></div><div id="mseats" style="margin-top:12px"></div><div id="mctl" style="margin-top:8px"></div><div id="mtop" class="mtop hidden"><div id="mlog" class="mut"></div></div><div id="marena" class="arena hidden"></div><div><div id="mboard"></div></div><div id="mchatw" class="hidden" style="margin-top:2px"><div class="mdr"><div><h4>Room chat</h4><p id="mtmp" class="mut sm2" style="margin:4px 0 10px">Temporary: wiped when you leave.</p></div><div id="mdice" class="mdice"></div></div><div id="mqc" class="qc hidden">${['Wow','Cool','Shiiiit','Gala','I m cooked','GG','Unpossible','Whatthe','Always'].map(q=>`<button type="button">${q}</button>`).join('')}</div><div class="chat" id="mchat"></div><form id="mchf" class="crow"><input type="text" id="mchi" maxlength="120" placeholder="Say something…" autocomplete="off"><button class="btn sm pri">Send</button></form></div></div></div></div>`;
+<div id="mroom" class="hidden" style="margin-top:24px"><div class="card" style="max-width:560px;margin:0 auto"><div class="row"><h3 id="mt"></h3><button class="btn sm" id="mleave">Leave</button></div><div id="mseats" style="margin-top:12px"></div><div id="mctl" style="margin-top:8px"></div><div id="mtop" class="mtop hidden"><div id="mlog" class="mut"></div></div><div id="marena" class="arena hidden"></div><div><div id="mboard"></div></div><div id="mchatw" class="hidden" style="margin-top:2px"><div class="mdr"><div><h4>Room chat</h4><p id="mtmp" class="mut sm2" style="margin:4px 0 10px">Temporary: wiped when you leave.</p></div><div id="mdice" class="mdice"></div></div><div id="mqc" class="qc hidden">${['Good','Nice','Thnx','Wow','Cool','Shiiiit','Gala','I m cooked','GG','Unpossible','Whatthe','Always'].map(q=>`<button type="button">${q}</button>`).join('')}</div><div class="chat" id="mchat"></div><form id="mchf" class="crow"><input type="text" id="mchi" maxlength="120" placeholder="Say something…" autocomplete="off"><button class="btn sm pri">Send</button></form></div></div></div></div>`;
 V.pipopipette={t:'La Pipopipette · veloux',h:()=>mpView('La Pipopipette','Take turns drawing a line between two dots. Close a box to claim it and go again. Most boxes wins. 2 to 4 players, bots welcome.'),i(){mpInit('pp')}};
 V.snake={t:'Snake & Ladder · veloux',h:()=>mpView('Snake &amp; Ladder','Roll the die and race to square 100. Ladders lift you, snakes drop you, a 6 rolls again. You need the exact number to finish.'),i(){mpInit('sl')}};
 
@@ -1411,12 +1415,14 @@ function mpInit(k){const K=KS[k],me=pubName();MP.k=k;MP.K=K;
  const qc=$('#mqc');const isC=gkey(K)==='carrom';qc.classList.toggle('hidden',!isC);$('#mtmp').classList.toggle('hidden',isC);qc.onclick=e=>{const b=e.target.closest('button');if(b)say(b.textContent)};
  $('#mboard').onclick=e=>{const l=e.target.closest('.pph');if(l)mpAct({t:'line',ln:l.dataset.t,r:+l.dataset.r,c:+l.dataset.c})}}
 function mpList(){if(!MP.L||!$('#mrooms'))return;const now=Date.now(),a=[...MP.L.rm.values()].filter(r=>now-r.seen<10000);
- const sig=a.map(r=>r.id+r.n+r.st).join(',');if(sig===MP.sig&&$('#mrooms').innerHTML)return;MP.sig=sig;
- $('#mrooms').innerHTML=a.length?a.map(r=>`<div class="lrow${r.st!=='lobby'||r.n>=r.max?' open':''}"><span><b class="un" style="--uh:${uhue(r.hn)}">${esc(r.hn)}</b> · ${esc(r.nm)} · ${+r.n}/${+r.max}${r.st==='lobby'?'':' · in play'}</span>${r.st==='lobby'&&r.n<r.max?`<button class="btn sm pri" data-j="${esc(r.id)}">Join</button>`:''}</div>`).join(''):'<p class="mut">No open rooms yet. Create one and add a bot, or wait for someone to join.</p>';
+ const can=r=>Array.isArray(r.back)&&r.back.includes(uid);const sig=a.map(r=>r.id+r.n+r.st+can(r)).join(',');if(sig===MP.sig&&$('#mrooms').innerHTML)return;MP.sig=sig;
+ $('#mrooms').innerHTML=a.length?a.map(r=>`<div class="lrow${r.st!=='lobby'||r.n>=r.max?' open':''}"><span><b class="un" style="--uh:${uhue(r.hn)}">${esc(r.hn)}</b> · ${esc(r.nm)} · ${+r.n}/${+r.max}${r.st==='lobby'?'':' · in play'}</span>${r.st==='lobby'&&r.n<r.max?`<button class="btn sm pri" data-j="${esc(r.id)}">Join</button>`:can(r)?`<button class="btn sm pri" data-j="${esc(r.id)}">Rejoin</button>`:''}</div>`).join(''):'<p class="mut">No open rooms yet. Create one and add a bot, or wait for someone to join.</p>';
  $$('#mrooms [data-j]').forEach(b=>b.onclick=()=>mpJoin(b.dataset.j))}
-function mpAdvert(){const R=MP.R;if(!R||!R.host||!MP.L)return;const S=R.S;Bus.pub(mpTop(MP.k,'lobby'),{k:'rm',id:R.id,nm:S.nm,hn:MP.L.me,n:S.seats.length,max:MP.K.max,st:((S.st==='over'&&MP.K.optsOver)||MP.K.late)?'lobby':S.st});R.ad=Date.now()}
+function mpAdvert(){const R=MP.R;if(!R||!R.host||!MP.L)return;const S=R.S;Bus.pub(mpTop(MP.k,'lobby'),{k:'rm',id:R.id,nm:S.nm,hn:MP.L.me,n:S.seats.length,max:MP.K.max,st:((S.st==='over'&&MP.K.optsOver)||MP.K.late)?'lobby':S.st,back:S.seats.filter(s=>s.gone).map(s=>s.u)});R.ad=Date.now()}
 function mpEnter(){sh('#mlobby',false);sh('#mroom',true);const R=MP.R;
- MP.rt.push(setInterval(()=>{const R=MP.R;if(!R)return;if(R.host)mpTick();else if(R.in){const nw=Date.now();if(R.lt&&nw-R.lt>3000)R.rx=nw;R.lt=nw;if(nw-R.rx>300000)mpLeave('Host disconnected')};
+ MP.rt.push(setInterval(()=>{const R=MP.R;if(!R)return;if(R.host)mpTick();else if(R.in){const nw=Date.now();if(MP.K.cont&&nw-(R.ping||0)>3000){R.ping=nw;Bus.pub(mpTop(MP.k,'r/'+R.id),{k:'a',t:'hb'})}if(R.lt&&nw-R.lt>3000)R.rx=nw;R.lt=nw;if(MP.K.cont&&R.S&&Bus.mode){const old=R.hu,r=mpHeirs(R.S,old).findIndex(x=>x.u===uid);
+    if(r>=0&&nw-R.rx>12000+r*6000){const S=JSON.parse(JSON.stringify(R.S));S.ep=(S.ep||0)+1;mpDrop(S,old);mpPromote(S);return}}
+   if(nw-R.rx>300000)mpLeave('Host disconnected')};
   const e=$('#mtm');if(e&&R.S&&R.S.st==='play'&&R.S.ph!=='anim')e.textContent='· '+Math.ceil(Math.max(0,R.dl-Date.now())/1e3)+'s'},300))}
 function mpCreate(){if(MP.R)return;const me=MP.L.me,id=rid(5),S={nm:me+"'s room",st:'lobby',seats:[{u:uid,n:me,b:0,av:AV.seed()}],lim:30000,turn:0,lg:''};if(MP.K.init)MP.K.init(S);
  MP.R={id,host:true,S,rx:Date.now(),dl:0,hb:0,ad:0,in:true};Bus.sub(mpTop(MP.k,'r/'+id),mpOnRoom);mpEnter();mpPub()}
@@ -1427,26 +1433,48 @@ function mpOnRoom(m){const R=MP.R;if(!R)return;
  if(m.k==='c'){if(m.u!==uid)mpSocial(m);return}
  if(m.k==='g'){if(m.u!==uid)bsIn(m);return}
  if(m.k==='p'){if(m.u!==uid)carAimIn(m);return}
- if(R.host){if(m.k==='a')mpHost(m);return}
+ if(R.host){if(m.k==='a')mpHost(m);else if(MP.K.cont&&m.k==='s'&&m.S&&m.u!==uid&&(m.S.ep||0)>(R.S.ep||0))mpDemote(m);return}
  if(m.k==='x'&&m.S&&m.u===R.hu){mpTakeover(m);return}
- if(m.k!=='s'||!m.S||m.u!==R.hu)return;const S=m.S;
+ if(m.k!=='s'||!m.S)return;
+ if(MP.K.cont&&R.in&&R.S&&(m.S.ep||0)<(R.S.ep||0))return;
+ if(MP.K.cont&&R.in&&R.S&&(m.S.ep||0)>(R.S.ep||0))R.hu=m.u;
+ if(m.u!==R.hu)return;const S=m.S;
+ // the host left and named us as the next one
+ if(MP.K.cont&&R.in&&S.h===uid&&S.st!=='closed'){mpPromote(S);return}
  if(S.st==='closed'){mpLeave('The host closed the room');return}
  if(!R.in){if(S.seats.some(s=>s.u===uid)){R.in=true}else{if(S.seats.length>=MP.K.max||(S.st!=='lobby'&&!MP.K.late&&!(S.st==='over'&&MP.K.optsOver)))mpLeave('That room is full or already started');return}}
  else if(!S.seats.some(s=>s.u===uid)){mpLeave('You were removed from the room');return}
  R.rx=Date.now();if(R.ov){if(S.v<R.ov&&Date.now()-R.ot<2500)return;R.ov=0}R.S=S;R.dl=Date.now()+(S.rem||0);mpRender()}
+// ---- carrom host handover ----
+const mpHeirs=(S,old)=>S.seats.filter(x=>!x.b&&x.u&&x.u!==old&&!x.gone);
+function mpDrop(S,u){const i=S.seats.findIndex(x=>x.u===u);if(i<0)return;if(S.st==='lobby')S.seats.splice(i,1);else S.seats[i].gone=Date.now()}
+function mpPromote(S){const R=MP.R,now=Date.now();R.host=true;R.in=true;R.hu=null;R.S=S;R.seen={};R.tt=now;R.end=0;R.ad=0;R.ov=0;
+ S.h=uid;S.at=now-Math.max(0,(S.lim||0)-(S.rem||0));if(S.ph==='anim')S.at=now;
+ S.seats.forEach(x=>{if(x.gone)x.gone=now});S.v=(S.v||0)+1;mpPub();toast('You are now the host')}
+function mpDemote(m){const R=MP.R;R.host=false;R.hu=m.u;R.S=m.S;R.rx=Date.now();R.lt=0;R.ov=0;R.dl=Date.now()+(m.S.rem||0);
+ if(!m.S.seats.some(x=>x.u===uid)){mpLeave('You were removed from the room');return}mpAsk(null);mpRender()}
 function mpHost(m){const R=MP.R,S=R.S,K=MP.K;let ch=false;const si=S.seats.findIndex(s=>s.u===m.u);
+ if(K.cont&&si>=0&&m.u!==uid&&m.t!=='leave'){(R.seen=R.seen||{})[m.u]=Date.now();
+  if(S.seats[si].gone){delete S.seats[si].gone;if(S.ask&&S.ask.u===m.u){S.ask=null;S.at=Date.now()}ch=true}}
  switch(m.t){
+  case 'hb':break;
   case 'join':if(si>=0)ch=true;else if((S.st==='lobby'||K.late||(S.st==='over'&&K.optsOver))&&S.seats.length<K.max){S.seats.push({u:m.u,n:String(m.n||'Guest').replace(/[^A-Za-z0-9_]/g,'').slice(0,13)||'Guest',b:0,av:/^[0-9a-f]{24}$/.test(m.av||'')?m.av:''});ch=true}break;
-  case 'leave':if(si>0){if(K.leave)ch=K.leave(S,si);else{if(S.st==='lobby')S.seats.splice(si,1);else{S.seats[si].u=null;S.seats[si].b=1}ch=true}}break;
+  case 'leave':if(K.cont?si>=0&&m.u!==uid:si>0){if(K.leave)ch=K.leave(S,si);else{if(S.st==='lobby')S.seats.splice(si,1);else{S.seats[si].u=null;S.seats[si].b=1}ch=true}}break;
   case 'opt':if(m.u===uid&&(S.st==='lobby'||(S.st==='over'&&K.optsOver))&&K.opt)ch=K.opt(S,m);break;
   case 'xfer':if(m.u===uid&&K.xfer&&S.seats.length===2&&S.seats[1].u&&!S.seats[1].b&&S.ph!=='load'){const to=S.seats[1].u;K.swap(S);S.v=(S.v||0)+1;mpXfer(to)}return;
   case 'bot':if(m.u===uid&&(S.st==='lobby'||(S.st==='over'&&K.optsOver))&&S.seats.length<K.max){const used=S.seats.map(s=>s.n);S.seats.push({u:null,n:BN.find(n=>!used.includes(n))||'Bot'+rnd(99),b:1});ch=true}break;
-  case 'start':case 'again':if(m.u===uid&&S.seats.length>=2&&(S.st==='lobby'||S.st==='over')){K.start(S);ch=true}break;
+  case 'start':case 'again':if(m.u===uid&&!S.last&&S.seats.length>=2&&(S.st==='lobby'||S.st==='over')){K.start(S);ch=true}break;
   default:if(si>=0&&K.act(S,si,m))ch=true}
  if(ch){S.v=(S.v||0)+1;mpPub()}}
 function mpAct(x){const R=MP.R;if(!R)return;if(R.host)mpHost({u:uid,...x});else{if(MP.K.opt1&&R.S&&R.in){const si=R.S.seats.findIndex(s=>s.u===uid);if(si>=0&&MP.K.act(R.S,si,x)){R.S.v=(R.S.v||0)+1;R.ov=R.S.v;R.ot=Date.now();mpRender()}}Bus.pub(mpTop(MP.k,'r/'+R.id),{k:'a',...x})}}
 function mpPub(){const R=MP.R;if(!R||!R.host)return;const S=R.S,now=Date.now();S.rem=S.st==='play'&&S.ph!=='anim'?Math.max(0,S.lim-(now-S.at)):0;R.dl=now+S.rem;R.hb=now;if(MP.K.pub)MP.K.pub(S,now);Bus.pub(mpTop(MP.k,'r/'+R.id),{k:'s',S});mpAdvert();mpRender()}
-function mpTick(){const R=MP.R;if(!R||!R.host)return;const S=R.S,now=Date.now();const gp=R.tt?now-R.tt:0;R.tt=now;if(gp>5000&&S.at)S.at+=gp;if(S.st==='play'&&MP.K.tick(S,now)){S.v=(S.v||0)+1;mpPub()}else if(now-R.hb>2000)mpPub();else if(now-R.ad>3000)mpAdvert()}
+function mpTick(){const R=MP.R;if(!R||!R.host)return;const S=R.S,now=Date.now();const gp=R.tt?now-R.tt:0;R.tt=now;if(gp>5000&&S.at)S.at+=gp;
+ if(MP.K.cont){const seen=R.seen=R.seen||{};S.seats.forEach((s,i)=>{if(s.u===uid||s.b||!s.u)return;
+   if(gp>5000){if(seen[s.u])seen[s.u]+=gp;if(s.gone)s.gone+=gp}
+   if(!seen[s.u])seen[s.u]=now;if(S.st==='play'&&!s.gone&&now-seen[s.u]>10000){s.gone=seen[s.u];S.v=(S.v||0)+1}});
+  // last match after a disconnect: show the result briefly, then end the room
+  if(S.last&&S.st==='over'){if(!R.end)R.end=now+8000;else if(now>R.end){mpLeave('Match finished. Room closed',true);return}}}
+ if(S.st==='play'&&MP.K.tick(S,now)){S.v=(S.v||0)+1;mpPub()}else if(now-R.hb>2000)mpPub();else if(now-R.ad>3000)mpAdvert()}
 function seatAv(s){const q=s.u===uid?AV.seed():s.av;if(!s.b&&/^[0-9a-f]{24}$/.test(q||''))return AV.svg(q);return'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-5 4-8 8.5-8s8.5 3 8.5 8z"/></svg>'}
 function mpRender(){const R=MP.R,K=MP.K;if(!R||!R.S||!R.in||!$('#mseats'))return;const S=R.S,me=S.seats.findIndex(s=>s.u===uid);
  if(S.rn!==undefined){if(R.rn!==undefined&&S.rn!==R.rn&&S.st==='play'){R.dh=Date.now()+1300;R.dn=true}R.rn=S.rn}
@@ -1458,15 +1486,26 @@ function mpRender(){const R=MP.R,K=MP.K;if(!R||!R.S||!R.in||!$('#mseats'))return
   $$('#marena .arow').forEach(e=>e.classList.toggle('turn',S.st==='play'&&+e.dataset.s===S.turn));$('#mlog').textContent=S.st==='play'&&!hold?(S.lg||''):''}
  let c='';
  if(S.st==='lobby')c=R.host?`${K.opts?K.opts(S):''}<div class="ppb" style="margin-top:12px"><button class="btn sm" id="mbot"${S.seats.length>=K.max?' disabled':''}>+ Bot</button><button class="btn pri sm" id="mgo"${S.seats.length<2?' disabled':''}>Start</button></div><p class="mut" style="margin-top:8px">${S.seats.length<2?'Add a bot or wait for players to join':'Ready when you are'}</p>${K.xferBtn?K.xferBtn(S,R):''}`:'<p class="mut" style="margin-top:8px">Waiting for the host to start…</p>';
- else if(S.st==='over')c=`<p style="margin-top:10px"><b>${K.result(S)}</b></p>`+(R.host?(K.optsOver?bsOverCtl(S,K):'<button class="btn pri" id="mag">Rematch</button>'):'<p class="mut">Waiting for the host to start a rematch</p>');
+ else if(S.st==='over')c=`<p style="margin-top:10px"><b>${K.result(S)}</b></p>`+(R.host?(S.last?'<p class="mut">Room closing…</p>':K.optsOver?bsOverCtl(S,K):'<button class="btn pri" id="mag">Rematch</button>'):'<p class="mut">Waiting for the host to start a rematch</p>');
  else if(K.wd||K.lg)c='';else if(K.wc)c=K.xferBtn(S,R);
  else if(K.bs)c=`<p style="margin-top:10px"><b>Match ${S.mn}</b> · ${S.items?'with items':'without items'} · ${esc(S.seats[0].n)} vs ${esc(S.seats[1]?S.seats[1].n:'')}</p>`;
  else{const t=S.seats[S.turn];c=`<p style="margin-top:10px"><b class="un" style="--uh:${uhue(t.n)}">${esc(t.n)}</b>${t.u===uid?' (you)':''}'s turn <span class="mut" id="mtm"></span></p>${K.social?'':K.ctl(S,me)}${K.social||!S.lg||hold?'':`<p class="mut">${esc(S.lg)}</p>`}`}
+ mpAsk(R);if(S.ask&&S.st==='play')c+='<p class="mut">Player disconnected. Waiting for the host…</p>';
  setH($('#mctl'),c);setH($('#mdice'),K.social&&S.st==='play'?K.ctl(S,me):'');if(R.dn){R.dn=false;dFace('#sdie',S.die)}
  if(S.st!=='lobby')sfxMp(S,R,me,K);
  if(S.st==='lobby')sh('#mboard',false);else{sh('#mboard',true);K.render(S,R,$('#mboard'),me)}}
-function mpLeave(msg){const R=MP.R;if(!R)return;MP.rt.forEach(clearInterval);MP.rt=[];clearInterval(R.jr);clearTimeout(R.jt);const tp=mpTop(MP.k,'r/'+R.id);
- if(R.host){R.S.st='closed';Bus.pub(tp,{k:'s',S:R.S});Bus.pub(mpTop(MP.k,'lobby'),{k:'rx',id:R.id})}else if(R.in)Bus.pub(tp,{k:'a',t:'leave'});
+function mpAsk(R){let d=$('#mdc');const a=R&&R.host&&R.S.st==='play'&&R.S.ph!=='anim'&&R.S.ask;
+ if(!a){if(d)d.remove();return}if(d)return;
+ d=document.createElement('div');d.id='mdc';d.setAttribute('role','dialog');d.style.cssText='position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(0,0,0,.6);padding:20px';
+ d.innerHTML='<div class="card" style="max-width:340px;text-align:center;background:#161616;color:#fff"><h3>Player disconnected</h3><p style="margin:10px 0 16px"></p><div class="ppb" style="justify-content:center"><button class="btn sm pri" data-y="1">Yes, continue</button><button class="btn sm" data-y="0" style="color:#fff">No, end room</button></div></div>';
+ d.querySelector('p').textContent=a.n+' left. Continue with a bot? The room closes after this match.';
+ d.onclick=e=>{const b=e.target.closest('button');if(!b||MP.R!==R)return;d.remove();
+  if(b.dataset.y==='1'){if(MP.K.cont(R.S)){R.S.v=(R.S.v||0)+1;mpPub()}}else mpLeave('Room ended',true)};
+ document.body.append(d)}
+function mpLeave(msg,close){const R=MP.R;if(!R)return;mpAsk(null);MP.rt.forEach(clearInterval);MP.rt=[];clearInterval(R.jr);clearTimeout(R.jt);const tp=mpTop(MP.k,'r/'+R.id);
+ const heir=R.host&&!close&&MP.K.cont&&mpHeirs(R.S,uid)[0];
+ if(heir){const S=R.S;S.h=heir.u;S.ep=(S.ep||0)+1;mpDrop(S,uid);S.v=(S.v||0)+1;S.rem=S.st==='play'&&S.ph!=='anim'?Math.max(0,S.lim-(Date.now()-S.at)):0;Bus.pub(tp,{k:'s',S})}
+ else if(R.host){R.S.st='closed';Bus.pub(tp,{k:'s',S:R.S});Bus.pub(mpTop(MP.k,'lobby'),{k:'rx',id:R.id})}else if(R.in)Bus.pub(tp,{k:'a',t:'leave'});
  Bus.unsub(tp);MP.R=null;MP.bs=null;MP.gq=[];{const ch=$('#mchat'),ar=$('#marena'),dc=$('#mdice');if(ch)ch.innerHTML='';if(ar){ar.innerHTML='';ar._h=null}if(dc){dc.innerHTML='';dc._h=null}}if(MP.L)MP.L.rm.delete(R.id);sh('#mroom',false);const b=$('#mboard');if(b){b.innerHTML='';b._h=null;b._k=null;b._pv=null;delete b.dataset.b}const sd=$('#mseats'),ct=$('#mctl');if(sd)sd._h=null;if(ct)ct._h=null;
  if(MP.L){sh('#mlobby',true);MP.sig='';Bus.pub(mpTop(MP.k,'lobby'),{k:'q'});mpList()}if(msg)toast(msg)}
 function mpStop(){if(MP.R)mpLeave();if(MP.k)Bus.unsub(mpTop(MP.k,'lobby'));if(MP.up)Bus.ups.delete(MP.up);MP.up=null;MP.tm.forEach(clearInterval);MP.tm=[];MP.L=null;MP.k=null;MP.K=null}
@@ -1592,20 +1631,38 @@ function carWinUi(w,p,side,nm){
  tween(1100,t=>{if(w._k!==k)return;const e=1-Math.pow(1-t,3);w._v.textContent=Math.round(from+(p-from)*e)+'%'})}
 let CARPROB=store.get('carProb')!=='0';
 function carProbUi(el){const c=el._c,S=c&&c.S,sw=el.querySelector('.cpsw'),w=el.querySelector('.cpw');if(sw)sw.querySelector('input').checked=CARPROB;if(!w||!S)return;const side=carC(S,S.turn);carWinUi(w,CARPROB?carWinP(S):null,side,S.seats.filter((x,i)=>carC(S,i)===side).map(x=>x.n).join(' & '))}
+// how easy coin q is for the seat whose striker line is rotated by sd (0..1)
+function carEase(S,q,sd){const L=CAR.L,R=CAR.RC;
+ const clear=(ax,ay,bx,by,w)=>{const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1;return S.pcs.every(o=>{if(o===q)return true;const t=Math.max(0,Math.min(1,((o[2]-ax)*dx+(o[3]-ay)*dy)/l2));return Math.hypot(o[2]-ax-dx*t,o[3]-ay-dy*t)>=w})};
+ let best=0;CAR.PK.forEach(pk=>{let ux=pk[0]-q[2],uy=pk[1]-q[3];const d=Math.hypot(ux,uy)||1;ux/=d;uy/=d;
+  if(!clear(q[2],q[3],pk[0],pk[1],2*R))return;const gx=q[2]-ux*(R+CAR.RS),gy=q[3]-uy*(R+CAR.RS);
+  for(let i=0;i<=8;i++){const s=carRot(CAR.BX0+(L-2*CAR.BX0)*i/8,L-CAR.BASE,sd),dx=gx-s[0],dy=gy-s[1],ln=Math.hypot(dx,dy)||1,cut=(dx*ux+dy*uy)/ln;
+   if(cut<.3||!clear(s[0],s[1],gx,gy,R+CAR.RS))continue;const e=cut*Math.max(.15,1-(ln+d)/(1.8*L));if(e>best)best=e}});
+ return best}
 function carWinP(S){
  if(!S||!S.pcs||S.st!=='play'||S.fin)return null;
- const side=carC(S,S.turn),opp=1-side,rem=c=>S.pcs.filter(p=>p[1]===c).length,ow=S.owe||[0,0],q=S.q||{s:0,t:-1};
- let qb=0;
- if(q.s===1)qb=q.t===side?.6:-.6;
- else if(q.s===2)qb=q.t===side?.3:-.3;
- const ad=S.adj||[0,0],x=.9*((rem(opp)+ow[opp])-(rem(side)+ow[side]))+qb+.25+(ad[side]-ad[opp]);
- return Math.min(99,Math.max(1,Math.round(100/(1+Math.exp(-.8*x)))));
+ const side=carC(S,S.turn),opp=1-side,n=S.seats.length,ow=S.owe||[0,0],q=S.q||{s:0,t:-1},ad=S.adj||[0,0];
+ const info=(c,seat)=>{const sd=carSide(S,seat),es=S.pcs.filter(p=>p[1]===c).map(p=>carEase(S,p,sd));
+  return{need:es.reduce((a,e)=>a+1-.5*e,0)+ow[c],best:es.length?Math.max(...es):0,left:es.length+ow[c]}};
+ const me=info(side,S.turn),them=info(opp,(S.turn+1)%n);
+ let qb=0;if(q.s===1)qb=q.t===side?.4:-.4;else if(q.s===2)qb=q.t===side?.7:-.7;
+ // a lead matters more when few coins remain
+ const k=2.2/Math.sqrt(2+me.left+them.left);
+ const x=k*(them.need-me.need)+1.1*me.best-.35*them.best+qb+.5*(ad[side]-ad[opp]);
+ return Math.min(97,Math.max(3,Math.round(100/(1+Math.exp(-x)))));
 }
+// deliberately poor shot used when a player has disconnected
+function carDumb(S){const L=CAR.L,sd=carSide(S,S.turn),R2=CAR.RC+CAR.RS+1;
+ for(let i=0;i<40;i++){const p=carRot(CAR.BX0+(L-2*CAR.BX0)*Math.random(),L-CAR.BASE,sd);
+  if(!S.pcs.every(c=>Math.hypot(c[2]-p[0],c[3]-p[1])>=R2))continue;
+  const a=Math.atan2(L/2-p[1],L/2-p[0])+(Math.random()-.5),v=500+Math.random()*500;
+  return{t:'shot',x:p[0],y:p[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v}}
+ return null}
 const CRK={name:'Carrom',max:4,
  init(S){S.lim=45000},
  start(S){if(S.seats.length===3){const u=S.seats.map(s=>s.n);S.seats.push({u:null,n:BN.find(n=>!u.includes(n))||'Bot'+rnd(99),b:1})}
-  S.pcs=carLayout();S.q={s:0,t:-1};S.owe=[0,0];S.adj=[0,0];S.fs=[0,0,0,0];if(!S.wl)S.wl=[0,0];S.mid=(S.mid||0)+1;S.flip=S.flip===undefined?rnd(2):1-S.flip;S.turn=S.flip;S.ph='aim';S.sn=0;S.rec=null;S.fin=0;S.win=-1;S.pts=0;S.st='play';S.at=Date.now();S.lg=S.seats[S.turn].n+' plays white and breaks. Colours swap every rematch.'},
- act(S,si,m){if(!m||m.t!=='shot'||S.st!=='play'||S.turn!==si||S.fin)return false;
+  S.pcs=carLayout();S.q={s:0,t:-1};S.owe=[0,0];S.adj=[0,0];S.fs=[0,0,0,0];if(!S.wl)S.wl=[0,0];S.mid=(S.mid||0)+1;S.flip=S.flip===undefined?rnd(2):1-S.flip;S.turn=S.flip;S.ph='aim';S.sn=0;S.rec=null;S.fin=0;S.win=-1;S.pts=0;S.ask=null;S.last=0;S.st='play';S.at=Date.now();S.lg=S.seats[S.turn].n+' plays white and breaks. Colours swap every rematch.'},
+ act(S,si,m){if(!m||m.t!=='shot'||S.st!=='play'||S.turn!==si||S.fin||S.ask)return false;
   if(m.q&&S.lq===m.q)return true;
   if(S.ph!=='aim'&&!(S.ph==='anim'&&S.rec&&Date.now()-S.at>=S.rec.n*1000/240))return false;
   const x=m.x,y=m.y,vx=m.vx,vy=m.vy;if(![x,y,vx,vy].every(Number.isFinite))return false;
@@ -1649,15 +1706,22 @@ const CRK={name:'Carrom',max:4,
   return best&&{t:'shot',x:best.s[0],y:best.s[1],vx:best.dx*best.v,vy:best.dy*best.v}},
  tick(S,now){if(S.st!=='play')return false;
   if(S.ph==='anim'){if(now-S.at>S.dur){S.ph='aim';S.at=now;if(S.fin)S.st='over';return true}return false}
+  if(S.ask)return false;
   const seat=S.seats[S.turn];if(!seat)return false;
+  // disconnected player: wait one full turn timer, play one poor shot, then ask the host
+  if(!seat.b&&seat.gone){if(now-S.at<=S.lim||now-seat.gone<=S.lim)return false;
+   const i=S.turn,nm=seat.n,u=seat.u,mv=carDumb(S);
+   if(!(mv&&this.act(S,i,mv))){S.turn=(i+1)%S.seats.length;S.at=now}
+   if(S.fin)S.last=1;else S.ask={u,n:nm};return true}
   if((seat.b&&now-S.at>700)||(!seat.b&&now-S.at>S.lim+(seat.u===uid?0:2500))){const mv=this.pick(S);if(mv)return this.act(S,S.turn,mv);S.turn=(S.turn+1)%S.seats.length;S.at=now;return true}return false},
  score(S,i){if(!S.pcs)return '';const t=carC(S,i);return(t?'⚫ ':'⚪ ')+(9-S.pcs.filter(p=>p[1]===t).length)+'/9'+(S.q&&S.q.s>0&&S.q.t===t?' ♛':'')},
  result(S){const w=S.win,n=S.seats.filter((s,i)=>carC(S,i)===w).map(s=>esc(s.n)).join(' & ');return n+' ('+(w?'black':'white')+') win by '+S.pts+' point'+(S.pts===1?'':'s')+'! 🎉'},
- ctl(S,me){if(S.turn===me&&carLive(S))return '<p class="mut sm2">Slide the striker, then drag back anywhere on the board and let go. The longer the pull, the harder the shot.</p>';return S.ph==='anim'?'<p class="mut sm2">Shot in play…</p>':''},
+ ctl(S,me){return S.ph==='anim'?'<p class="mut sm2">Shot in play…</p>':''},
  render(S,R,el,me){let c=el._c;if(!c||!c.cv.isConnected){carMount(el);c=el._c}
   c.S=S;c.me=me;c.sd=me>=0?carSide(S,me):0;c.dirty=true;
   {const sc=el.querySelector('.crsc');if(sc&&S.seats){const nm=t=>S.seats.filter((x,i)=>carC(S,i)===t).map(x=>x.n).join(' & '),w=S.wl||[0,0];
-   sc.innerHTML='<small></small><b></b><small></small>';const q=sc.children;q[0].textContent='\u26aa '+nm(0);q[1].textContent=w[S.flip||0]+' \u2013 '+w[1-(S.flip||0)];q[2].textContent=nm(1)+' \u26ab'}}
+   sc.innerHTML='<small></small><b></b><small></small>';const q=sc.children;q[0].textContent='\u26aa '+nm(0);q[1].textContent=w[S.flip||0]+' \u2013 '+w[1-(S.flip||0)];q[2].textContent=nm(1)+' \u26ab';
+   const pf=t=>{const e=document.createElement('span');e.className='cpfp';e.innerHTML=S.seats.filter((x,i)=>carC(S,i)===t).map(x=>'<i>'+seatAv(x)+'</i>').join('');return e};sc.prepend(pf(0));sc.append(pf(1))}}
   {const host=el.querySelector('.crsc');let sw=el.querySelector('.cpsw'),w=el.querySelector('.cpw');
    if(!sw&&host){sw=document.createElement('label');sw.className='cpsw';sw.innerHTML='<span>Win chance counter</span><input type="checkbox" role="switch" aria-label="Win chance counter"><i></i>';host.after(sw);sw.querySelector('input').onchange=e=>{CARPROB=e.target.checked;store.set('carProb',CARPROB?'1':'0');carProbUi(el)}}
    if(!w&&sw){w=document.createElement('div');w.className='cpw';sw.after(w)}
@@ -1665,6 +1729,11 @@ const CRK={name:'Carrom',max:4,
   {const k=carLive(S)&&S.turn===me?S.sn+'|'+S.turn:'';if(c.sk!==k){c.sk=k;el.querySelector('.crsw').innerHTML=k?'<input type="range" id="cslide" class="crs" min="0" max="1000" value="500" aria-label="Striker position">':''}}
   if(c.sn===undefined||S.sn<c.sn){c.sn=S.sn;c.asn=S.sn;c.cst=null;c.an=null;c.pre=null;c.held=null}
   else if(S.sn>c.sn){c.sn=S.sn;const r=S.rec,q=c.pre;if(r&&S.sn-1===c.asn){try{const sh=r.si===c.me,al=carAnalyze(c,S);carAchShow(c,al,sh?'':(S.seats[r.si]||{}).n,r.n*1000/240-(sh&&c.sent?Date.now()-c.sent:0))}catch(e){}}c.asn=S.sn;if(q&&r&&q.sn===S.sn-1&&q.x===r.x&&q.y===r.y&&q.vx===r.vx&&q.vy===r.vy){c.pre=null;c.held=null;if(c.an)c.an.pre=undefined}else{c.pre=null;c.held=null;c.an=S.rec&&S.ph==='anim'?{P:carMk(S.rec.f).concat([carStk(S.rec.x,S.rec.y,S.rec.vx,S.rec.vy)]),out:[],n:0,tot:S.rec.n,acc:0,si:S.rec.si}:null}}}};
+CRK.leave=function(S,si){const s=S.seats[si];
+ if(S.st==='lobby')S.seats.splice(si,1);else if(S.st==='play'&&!s.b)s.gone=Date.now();else{s.u=null;s.b=1}return true};
+// host's answer to the "player disconnected" popup: true = a bot finishes this match
+CRK.cont=function(S){if(!S.ask)return false;const s=S.seats.find(x=>x.u===S.ask.u);
+ if(s){s.u=null;s.b=1;delete s.gone}S.ask=null;S.last=1;S.at=Date.now();return true};
 const KRK={...CRK,name:'Karrom'};
 let CRC=null;
 
